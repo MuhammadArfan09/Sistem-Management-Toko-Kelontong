@@ -1,46 +1,49 @@
 <div align="center">
 
-# 🛒 Sistem Manajemen Toko Sembako
+# 🛒 Toko Sembako Fanfin
 
-**Kasir, stok, bon pelanggan, dan laporan laba untuk toko kelontong,**
-**dibangun di atas Google Sheets + Google Apps Script. Tanpa server, tanpa biaya hosting.**
+**Kasir, stok, pembelian, bon pelanggan, dan laporan laba untuk toko sembako.**
+**PHP native + Google Sheets sebagai database. Tanpa MySQL, tanpa framework berat.**
 
-![Status](https://img.shields.io/badge/status-Tahap%201%20selesai-brightgreen)
-![Backend](https://img.shields.io/badge/backend-Google%20Apps%20Script-4285F4)
-![Database](https://img.shields.io/badge/database-Google%20Sheets-0F9D58)
-![Bahasa](https://img.shields.io/badge/bahasa-Indonesia-red)
+![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%208.1-777BB4?logo=php&logoColor=white)
+![Google Sheets](https://img.shields.io/badge/database-Google%20Sheets-0F9D58?logo=googlesheets&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Chart.js](https://img.shields.io/badge/Chart.js-4-FF6384?logo=chartdotjs&logoColor=white)
 ![Zona waktu](https://img.shields.io/badge/zona%20waktu-Asia%2FJakarta-orange)
+![Bahasa](https://img.shields.io/badge/bahasa-Indonesia-red)
 
 </div>
 
 ---
 
-## ✨ Tentang proyek
+## ✨ Tentang
 
-Aplikasi web untuk membantu operasional toko sembako keluarga yang selama ini masih mencatat secara manual.
+Aplikasi web untuk menggantikan pencatatan manual di **Toko Sembako Fanfin** (Karangploso, Kabupaten Malang). Dua orang memakainya setiap hari:
 
 | Pengguna | Perangkat | Peran |
 |---|---|---|
-| 👩 Pemilik toko | Smartphone | **Owner**: akses penuh, termasuk laporan laba |
-| 🧑‍💻 Kasir | Laptop | **Cashier**: transaksi, stok, bon (sesuai izin) |
+| 👩 Pemilik toko | Smartphone | **Owner**: akses penuh, laporan laba, kelola data |
+| 🧑‍💻 Kasir | Laptop | **Cashier**: transaksi, lihat produk, bon (bila diizinkan) |
 
-Keduanya memakai aplikasi yang sama dan database yang sama. Pemilik toko **tidak perlu membuka Google Sheets** sama sekali.
+Pemilik **tidak perlu membuka Google Sheets**. Semua dilakukan lewat aplikasi, dan data tersimpan terpusat di satu spreadsheet.
 
-> 🎯 **Prinsip utama:** angka harus akurat. Stok, pembayaran, piutang, dan laba dihitung di backend dan dicatat dengan jejak yang bisa diaudit. Tampilan bagus tidak berarti apa-apa kalau hitungannya salah.
+> 🎯 **Prinsip utama:** angka harus akurat. Stok, pembayaran, bon, dan laba dihitung di server, dicatat dengan jejak, dan bisa diperiksa ulang.
 
 ---
 
-## 🧩 Fitur yang direncanakan
+## 🧩 Fitur
 
 | | Modul | Isi |
 |---|---|---|
-| 🧾 | **Kasir** | Keranjang, pencarian produk/barcode, diskon, tunai/transfer/QRIS, kembalian, nota cetak |
-| 📦 | **Produk & Kategori** | Satuan (pcs, kg, liter, dus), kuantitas desimal, stok minimum, nonaktifkan tanpa menghapus riwayat |
+| 🧾 | **Kasir** | Cari produk atau scan barcode/SKU, keranjang, diskon (hanya owner), tunai / transfer / QRIS, kembalian, nota cetak, keranjang tetap ada saat halaman dimuat ulang |
+| 📦 | **Produk & Kategori** | Satuan, kuantitas desimal (mis. 0,5 kg) hanya untuk produk yang mengizinkan, stok minimum, nonaktifkan tanpa menghapus riwayat |
 | 🏬 | **Inventaris** | Stok rendah/habis, penyesuaian stok dengan alasan, riwayat pergerakan stok |
-| 🚚 | **Pembelian** | Catat belanja dari pemasok, stok bertambah, modal rata-rata tertimbang otomatis |
-| 📒 | **Bon / Piutang** | Cicilan berkali-kali, sisa tagihan, status unpaid / partial / paid |
+| 🚚 | **Pembelian & Pemasok** | Catat belanja, stok bertambah, modal rata-rata tertimbang diperbarui otomatis |
+| 📒 | **Pelanggan & Bon** | Bon dengan uang muka, cicilan berkali-kali sampai lunas, status unpaid / partial / paid |
 | 💸 | **Pengeluaran** | Biaya operasional, terpisah dari pembelian stok |
-| 📊 | **Laporan** | Omzet, HPP, laba kotor, laba bersih, produk terlaris, grafik |
+| 📊 | **Dashboard & Laporan** | Omzet, HPP, laba kotor, laba bersih, produk terlaris, grafik (Chart.js) |
+| 🕵️ | **Audit** | Perubahan penting dicatat ke sheet `Audit_Logs` |
+| 💾 | **Cadangan** | Ekspor semua sheet ke CSV + ZIP, simpan 14 cadangan terakhir |
 
 ---
 
@@ -48,42 +51,46 @@ Keduanya memakai aplikasi yang sama dan database yang sama. Pemilik toko **tidak
 
 ```mermaid
 flowchart TD
-    A["👩 Owner<br/>Smartphone"] --> F
-    B["🧑‍💻 Kasir<br/>Laptop"] --> F
-    F["Frontend<br/>HTML · CSS · JavaScript"] -->|google.script.run| G
-    G["Google Apps Script<br/>validasi · role · lock · logika bisnis"] --> S
-    S[("Google Sheets<br/>14 sheet · privat")]
+    A["👩 Owner (HP)"] --> W
+    B["🧑‍💻 Kasir (laptop)"] --> W
+    W["public/index.php<br/>Router"] --> M["Middleware<br/>Session · CSRF · Auth · Role"]
+    M --> C["Controllers"]
+    C --> S["Services<br/>logika bisnis"]
+    S --> R["Repositories"]
+    R --> G["SheetsRepository<br/>Google Sheets API"]
+    G --> D[("Google Sheets<br/>14 sheet + Audit_Logs")]
+    S -. kunci file .-> L["storage/locks"]
 ```
 
-**Aturan arsitektur**
+Aliran satu permintaan: **Router → Middleware → Controller → Service → Repository → Google Sheets**. Aturan bisnis hanya ada di *Service*, jadi tampilan tidak bisa melewatinya.
 
-- Frontend **tidak pernah** menyentuh spreadsheet. Semua baca/tulis lewat backend.
-- Backend memvalidasi semua input dan memeriksa role di setiap fungsi. Tombol yang disembunyikan di frontend tidak dianggap pengamanan.
-- Harga dan total selalu dihitung ulang di backend, tidak dipercaya dari browser.
-- Aplikasi **online-first**. Transaksi dianggap berhasil hanya setelah server mengonfirmasi.
-- Aplikasi bisa dibuka dan ditambahkan ke layar utama lewat browser, tetapi **bukan PWA penuh** (tanpa service worker/offline).
+### Struktur folder
+
+```text
+tokofanfin/
+├── public/                 ← document root web (hanya folder ini yang boleh terbuka)
+│   ├── index.php           ← pintu masuk + daftar rute
+│   └── assets/             ← css (hasil build), js (app, cashier, purchases, charts), vendor/chart.umd.js
+├── app/
+│   ├── Config/             ← config.php, sheets.php, schema.php (14 sheet)
+│   ├── Core/               ← Router, Session, Lock, Env, Permissions, View, Services
+│   ├── Middleware/         ← Auth, Role, Csrf
+│   ├── Controllers/        ← satu controller per menu
+│   ├── Services/           ← Sales, Purchase, Product, Inventory, Receivable, Report, Backup, Audit, ...
+│   ├── Repositories/       ← akses data per sheet
+│   └── Helpers/            ← Request, Response, Format, IdGenerator, Ui
+├── resources/              ← views (pages, layouts, components) + css Tailwind
+├── scripts/                ← alat baris perintah (cek database, buat akun, cadangan)
+├── tests/                  ← 8 berkas uji + FakeSheets (sheet tiruan di memori)
+├── storage/                ← credentials, backups, locks, logs, ratelimit (tidak masuk Git)
+└── docs/                   ← panduan uji dan cadangan
+```
 
 ---
 
-## 🗄️ Database: 14 sheet
+## 🗄️ Database: Google Sheets
 
-```mermaid
-erDiagram
-    USERS ||--o{ SALES : "kasir"
-    USERS ||--o{ PURCHASES : "mencatat"
-    USERS ||--o{ EXPENSES : "mencatat"
-    USERS ||--o{ STOCK_MOVEMENTS : "mengubah"
-    CUSTOMERS |o--o{ SALES : "bon"
-    SUPPLIERS |o--o{ PURCHASES : "memasok"
-    CATEGORIES ||--o{ PRODUCTS : "mengelompokkan"
-    SALES ||--|{ SALE_ITEMS : "berisi"
-    SALES ||--o{ SALE_PAYMENTS : "dibayar"
-    SALES ||--o| RECEIVABLES : "piutang"
-    PRODUCTS ||--o{ SALE_ITEMS : "terjual"
-    PRODUCTS ||--o{ PURCHASE_ITEMS : "dibeli"
-    PRODUCTS ||--o{ STOCK_MOVEMENTS : "bergerak"
-    PURCHASES ||--|{ PURCHASE_ITEMS : "berisi"
-```
+Struktur resminya ada di [`app/Config/schema.php`](app/Config/schema.php).
 
 | Kelompok | Sheet |
 |---|---|
@@ -91,146 +98,200 @@ erDiagram
 | Penjualan | `Sales` · `Sale_Items` · `Sale_Payments` · `Receivables` |
 | Pembelian | `Purchases` · `Purchase_Items` |
 | Lain-lain | `Expenses` · `Stock_Movements` · `Settings` |
+| Otomatis | `Audit_Logs` (dibuat sendiri saat pertama dipakai, tidak menimpa data) |
 
 ### Aturan data
 
-- **ID unik:** `PRD-3F9A1C07B2` (awalan jenis + 10 karakter acak).
-- **Nomor nota:** `INV-20261128-0001`. **Nomor pembelian:** `PB-20261128-0001`.
-- **Uang** disimpan sebagai Rupiah bulat. **Kuantitas** maksimal 3 desimal. **Modal/harga beli** maksimal 2 desimal.
-- **Snapshot:** nama, satuan, harga jual, dan harga modal disalin ke detail transaksi, sehingga mengubah harga produk tidak merusak laporan lama.
-- **Soft delete:** data bertransaksi tidak dihapus, hanya dinonaktifkan atau dibatalkan dengan alasan.
-- **Stok** hanya berubah lewat `Stock_Movements`. `quantity` bertanda (masuk positif, keluar negatif), dengan rumus `stock_after = stock_before + quantity`.
-- Kolom ID, barcode, dan nomor HP diformat **teks** agar angka `0` di depan tidak hilang.
+- **Snapshot:** nama, satuan, harga jual, dan harga modal disalin ke detail transaksi, jadi mengubah harga produk tidak merusak laporan lama.
+- **Soft delete:** produk dan kategori dinonaktifkan, tidak dihapus.
+- **Stok** hanya berubah lewat `Stock_Movements`, dan tidak boleh negatif.
+- **Idempotensi:** tiap transaksi/pembayaran membawa `idempotency_key`, sehingga tombol Bayar yang ditekan dua kali atau jaringan yang putus tidak membuat transaksi ganda.
+- **Kunci file (`flock`)** mencegah dua permintaan menulis bersamaan.
 
----
+> ⚠️ Google Sheets bukan database transaksional. Kunci mencegah tabrakan, tetapi tidak membuat penulisan ke banyak sheet atomik. Karena itu ada pemeriksaan `composer check` (lihat bagian Perintah).
 
-## 🧮 Rumus bisnis
+### Rumus
 
 ```text
-subtotal        = quantity × selling_price
-total_amount    = Σ subtotal − discount_amount
-sisa tagihan    = total_amount − (pembayaran − refund)
+total            = Σ (quantity × harga jual) − diskon
+sisa tagihan     = total − (pembayaran − refund)
 
 modal rata-rata baru =
    (stok_lama × modal_lama + qty_beli × harga_beli) / (stok_lama + qty_beli)
 
-OMZET        = total penjualan selesai (setelah diskon)
-HPP          = Σ quantity × cost_price (snapshot saat transaksi)
+OMZET        = penjualan selesai (setelah diskon)
+HPP          = Σ quantity × cost_price   ← snapshot saat transaksi
 LABA KOTOR   = Omzet − HPP
 LABA BERSIH  = Laba kotor − pengeluaran operasional
 ```
 
-Transaksi yang dibatalkan tidak masuk laporan penjualan dan laba.
+---
+
+## 🔐 Hak akses
+
+| Menu | Owner | Kasir |
+|---|:---:|:---:|
+| Dashboard, Kasir, Riwayat Transaksi | ✅ | ✅ |
+| Produk | kelola | lihat saja |
+| Diskon di kasir | ✅ | ❌ |
+| Piutang / bon | ✅ | ⚙️ bila diizinkan |
+| Kategori, Inventaris, Pembelian, Pemasok, Pelanggan, Pengeluaran, Laporan | ✅ | ❌ (403) |
+
+⚙️ Izin bon untuk kasir diatur di sheet `Settings`: baris dengan `setting_key` = `cashier_receivable_access`, nilai `TRUE`. Izin diperiksa ulang tiap 10 menit.
+
+Role selalu diperiksa **di server** (`RoleMiddleware`), bukan hanya dengan menyembunyikan menu.
 
 ---
 
-## 🗺️ Roadmap
-
-- [x] **Tahap 1**: Perancangan database (skema, setup otomatis, data contoh, pemeriksaan konsistensi)
-- [ ] **Tahap 2**: Backend dasar (login, hash password, role, penanganan error)
-- [ ] **Tahap 3**: Manajemen produk & kategori
-- [ ] **Tahap 4**: Inventaris & penyesuaian stok
-- [ ] **Tahap 5**: Modul kasir (lock, anti transaksi ganda, nota)
-- [ ] **Tahap 6**: Pembelian & modal rata-rata
-- [ ] **Tahap 7**: Piutang / bon
-- [ ] **Tahap 8**: Pengeluaran & laporan
-- [ ] **Tahap 9**: Deployment, uji multi-user, backup
-
----
-
-## 📁 Struktur proyek (Tahap 1)
-
-```text
-toko/
-├── .clasp.json          ← penghubung ke proyek Apps Script (dibuat clasp)
-├── appsscript.json      ← manifest: zona waktu Asia/Jakarta, runtime V8
-├── Config.gs            ← skema 14 sheet, enum, relasi, pengaturan awal
-├── Database.gs          ← akses Sheets: readAllObjects_, appendObjects_ (batch)
-├── Helpers.gs           ← ID, nomor nota, pembulatan, modal rata-rata tertimbang
-├── Setup.gs             ← setupDatabase, checkDatabaseStructure, testIdGenerators
-├── Integrity.gs         ← checkDataConsistency (stok, piutang, relasi, duplikat)
-└── SampleData.gs        ← seedSampleData / clearSampleData (data uji)
-```
-
----
-
-## 🚀 Memulai
+## 🚀 Instalasi
 
 ### Prasyarat
 
-- Akun Google pribadi
-- [Node.js](https://nodejs.org) (LTS) dan [clasp](https://github.com/google/clasp)
-- VS Code (opsional, untuk menulis kode)
+PHP ≥ 8.1 (ekstensi `curl`, `mbstring`, `zip`), [Composer](https://getcomposer.org), Node.js, dan akun Google.
 
-### 1. Siapkan spreadsheet
-
-1. Unggah `DB_Toko_Sembako.xlsx` ke Google Drive.
-2. Buka file itu, lalu **File → Save as Google Sheets**. Langkah ini wajib, supaya Apps Script bisa dipasang.
-3. Buka **Extensions → Apps Script**, lalu salin **Script ID** dari *Project Settings → IDs*.
-
-### 2. Pasang clasp
+### 1. Pasang dependensi
 
 ```bash
-npm install -g @google/clasp
-clasp login
+composer install
+npm install            # otomatis menyalin Chart.js ke public/assets/vendor
+npm run build:css      # membuat public/assets/css/app.css (tidak disimpan di Git)
 ```
 
-Di layar izin Google, **centang semua izin** (*Select all*). Lalu aktifkan **Google Apps Script API** di <https://script.google.com/home/usersettings>.
+### 2. Siapkan Google Sheets API
 
-### 3. Kirim kode
+1. Di [Google Cloud Console](https://console.cloud.google.com), buat proyek lalu aktifkan **Google Sheets API**.
+2. Buat **Service Account**, lalu buat kunci **JSON**.
+3. Simpan kunci di `storage/credentials/service-account.json`.
+4. Buat spreadsheet dengan 14 sheet sesuai [`schema.php`](app/Config/schema.php) (nama sheet dan urutan kolom harus persis sama).
+5. **Bagikan spreadsheet** ke email service account (`...@...iam.gserviceaccount.com`) sebagai **Editor**.
+
+### 3. Atur `.env`
 
 ```bash
-cd toko
-echo '{"scriptId":"ISI_SCRIPT_ID","rootDir":"."}' > .clasp.json
-clasp push
-clasp open-script
+cp .env.example .env
 ```
 
-### 4. Jalankan dan uji (di editor Apps Script di browser)
+```env
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
 
-Pilih fungsi di dropdown atas lalu klik **Run**. Baca hasilnya di *Execution log*.
+GOOGLE_SPREADSHEET_ID=<ID dari URL spreadsheet>
+GOOGLE_CREDENTIALS_PATH=storage/credentials/service-account.json
+GOOGLE_APPLICATION_NAME="Toko Sembako"
+```
 
-| # | Fungsi | Hasil yang benar |
-|---|---|---|
-| 1 | `setupDatabase` | 14 sheet siap, `✔ setupDatabase selesai.` |
-| 2 | `checkDatabaseStructure` | `✔ Struktur database sesuai skema (14 sheet).` |
-| 3 | `testIdGenerators` | ID `PRD-XXXXXXXXXX` dan nomor `INV-…-0001` |
-| 4 | `seedSampleData` | Data contoh masuk ke 12 sheet |
-| 5 | `checkDataConsistency` | `✔ Tidak ada masalah konsistensi data.` |
-| 6 | `clearSampleData` | Hanya baris `…-DEMOnnn` yang terhapus |
+Untuk produksi: `APP_ENV=production` dan `APP_DEBUG=false`.
 
-`setupDatabase()` **aman dijalankan berulang kali**: tidak pernah menghapus atau menimpa data.
+### 4. Periksa koneksi lalu buat akun
+
+```bash
+php scripts/test_sheets.php       # tes baca/tulis ke Google Sheets
+php scripts/check_database.php    # cocokkan header semua sheet dengan schema.php
+php scripts/create_owner.php      # akun owner pertama (ditolak jika owner aktif sudah ada)
+php scripts/create_cashier.php    # akun kasir
+```
+
+### 5. Jalankan
+
+```bash
+composer serve        # http://localhost:8000
+```
+
+Di server sungguhan, arahkan **document root ke folder `public/`**. `public/.htaccess` sudah menangani rute untuk Apache.
 
 ---
 
-## 🧪 Data uji dengan jawaban yang sudah diketahui
+## 🧰 Perintah
 
-Data contoh dirancang agar hasil laporan nanti bisa dicek dengan tangan:
-
-| Besaran | Nilai |
+| Perintah | Fungsi |
 |---|---|
-| Omzet | Rp250.000 |
-| HPP | Rp217.750 |
-| Laba kotor | Rp32.250 |
-| Pengeluaran | Rp30.000 |
-| **Laba bersih** | **Rp2.250** |
-| Total piutang | Rp100.000 |
-| Modal rata-rata beras setelah pembelian ke-2 | Rp12.690,48 |
-| Produk stok rendah | 1 (Sabun Mandi) |
+| `composer serve` | Server pengembangan di `localhost:8000` |
+| `composer test` | Semua uji otomatis (tanpa internet, memakai `FakeSheets`) |
+| `composer check` | Periksa konsistensi data (hanya membaca) |
+| `composer backup` | Cadangan CSV + ZIP semua sheet |
+| `npm run dev:css` | Tailwind mode pantau saat mengubah tampilan |
+| `npm run build:css` | Build CSS final (minify) |
 
-Cakupan data uji: diskon, bon yang dicicil dua kali (tunai lalu transfer), kuantitas desimal (2,5 kg), dan modal rata-rata tertimbang. Akun contoh **nonaktif** dan tanpa password, jadi tidak bisa dipakai login.
+Skrip tambahan di `scripts/`: `check_database.php`, `test_sheets.php`, `create_owner.php`, `create_cashier.php`, `backup_sheets.php --keep=14`, `check_sales_integrity.php`.
 
 ---
 
-## 🔒 Keamanan
+## 🧪 Pengujian
 
-- Spreadsheet bersifat **privat**. Jangan dibagikan ke kasir.
-- Password disimpan sebagai **hash + salt**, tidak pernah plaintext (Tahap 2).
-- Role diperiksa di backend pada setiap fungsi.
-- `LockService` dipakai agar dua transaksi bersamaan tidak membuat stok minus.
-- `idempotency_key` mencegah transaksi atau pembayaran tersimpan dua kali.
+```bash
+composer test
+```
 
-> ⚠️ Google Sheets **bukan** database ACID. `LockService` mencegah tabrakan, tetapi tidak membuat penulisan ke banyak sheet menjadi atomik. Karena itu ada `checkDataConsistency()` dan strategi pemulihan di tahap kasir. Jika transaksi harian sudah ribuan baris per bulan, pertimbangkan pindah ke PostgreSQL/MySQL.
+Delapan berkas uji mencakup login dan pembatasan percobaan, produk dan kategori, inventaris, penjualan (idempotensi, stok tidak negatif, diskon hanya owner), pembelian dan modal rata-rata, bon dan cicilan, pengeluaran dan laporan, serta cadangan. Hasil yang benar: `0 gagal`.
+
+Yang **tidak** diuji otomatis: koneksi Google Sheets asli, tampilan di HP, printer nota, dan grafik. Gunakan daftar uji manual di [`docs/PANDUAN_UJI_DAN_CADANGAN.md`](docs/PANDUAN_UJI_DAN_CADANGAN.md), dan lakukan di **salinan** spreadsheet, bukan data asli.
+
+---
+
+## 💾 Cadangan & pemulihan
+
+```bash
+composer backup
+```
+
+Hasil: `storage/backups/YYYYmmdd-HHMMSS/` (satu CSV per sheet + `manifest.json`) dan berkas `.zip`-nya.
+
+Jadwal harian jam 22.00 (Linux):
+
+```bash
+0 22 * * * cd /path/ke/tokofanfin && php scripts/backup_sheets.php >> storage/logs/backup.log 2>&1
+```
+
+Cek `storage/logs/backup.log`: tiap malam harus ada `[OK]`. Salin cadangan ke tempat lain (flashdisk atau Drive pribadi) minimal seminggu sekali. Cara pemulihan lengkap ada di panduan di folder `docs/`.
+
+> Cadangan berisi **data pelanggan dan hash password**. Jangan dikirim lewat chat atau email umum.
+
+---
+
+## 🛡️ Keamanan
+
+- Password disimpan dengan `password_hash()`, dan `password_verify()` tetap dijalankan walau username tidak ada (waktu respons seragam).
+- **Pembatasan login:** 5 kegagalan per 15 menit untuk kombinasi username + IP.
+- **Sesi:** habis setelah 2 jam tanpa aktivitas atau 12 jam sejak login.
+- **CSRF:** token per sesi pada semua aksi yang mengubah data.
+- Header keamanan: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Cache-Control: no-store`.
+- `.env`, kunci service account, cadangan, dan log tidak masuk Git (lihat `.gitignore`).
+- Halaman `/setup-check` hanya untuk owner dan hanya aktif jika `APP_ENV=local`.
+
+### Sebelum go-live
+
+- [ ] `http://alamat-anda/.env` dan `/storage/credentials/` menghasilkan 404/403.
+- [ ] Document root web adalah `public/`.
+- [ ] Berkas kunci service account berizin `600`, tidak ada di Git atau ZIP yang dibagikan.
+- [ ] Spreadsheet hanya dibagikan ke email service account dan akun keluarga.
+- [ ] `APP_ENV=production`, `APP_DEBUG=false`.
+- [ ] Kata sandi owner dan kasir berbeda, panjang, tidak dipakai di tempat lain.
+
+---
+
+## 🗺️ Daftar rute
+
+| Area | Rute | Akses |
+|---|---|---|
+| Autentikasi | `/login`, `/logout` | umum |
+| Dashboard | `/dashboard` | semua |
+| Kasir & transaksi | `/cashier`, `/sales`, `/sales/receipt`, `/api/pos/*`, `/api/sales` | semua |
+| Produk | `/products` (+ `create`, `edit`, `toggle`) | owner kelola, kasir lihat |
+| Inventaris | `/inventory`, `/inventory/adjust`, `/inventory/movements` | owner |
+| Pemasok & pembelian | `/suppliers`, `/purchases` (+ `create`, `view`) | owner |
+| Pelanggan & bon | `/customers`, `/receivables` (+ `view`, `pay`) | owner; bon juga kasir bila diizinkan |
+| Pengeluaran, laporan, kategori | `/expenses`, `/reports`, `/categories` | owner |
+
+---
+
+## ⚠️ Batasan yang diketahui
+
+- **Pembatalan** transaksi dan pembelian belum ada. Koreksi stok lewat *Inventaris → Sesuaikan*.
+- Kecepatan mengikuti Google Sheets (sekitar 1–3 detik per transaksi).
+- Kunci file hanya berlaku untuk **satu server**.
+- Laporan membaca seluruh transaksi, jadi melambat jika data mencapai puluhan ribu baris. Pada titik itu, pertimbangkan pindah ke MySQL/PostgreSQL.
+- Aplikasi **online-first**: butuh internet saat menyimpan transaksi.
 
 ---
 
@@ -238,24 +299,27 @@ Cakupan data uji: diskon, bon yang dicicil dua kali (tunai lalu transfer), kuant
 
 | Gejala | Penyebab & solusi |
 |---|---|
-| `npm: command not found` | Node.js belum terpasang. Pasang lewat [nvm](https://github.com/nvm-sh/nvm) atau paket distro. |
-| Terminal VS Code tanpa `sudo`/`dnf`/`apt` | VS Code versi Flatpak berjalan di kotak terisolasi. Pakai terminal sistem. |
-| `Request had insufficient authentication scopes` | Login clasp kurang izin. `clasp logout`, hapus akses clasp di `myaccount.google.com/permissions`, `clasp login` ulang dan **centang semua izin**. |
-| `User has not enabled the Apps Script API` | Aktifkan di <https://script.google.com/home/usersettings> dengan akun yang sama dengan clasp, tunggu beberapa menit. |
-| `Sheet "X" tidak ditemukan` | Jalankan `setupDatabase()` lebih dulu. |
-| `HEADER TIDAK COCOK` | Baris 1 sheet diubah manual. Kembalikan nama kolom sesuai `Config.gs`. |
-| `Spreadsheet database tidak ditemukan` | Script dibuat dari script.google.com, bukan dari Extensions → Apps Script di dalam Sheets. |
+| `Folder vendor belum ada` | Jalankan `composer install`. |
+| Tampilan tanpa gaya | Jalankan `npm run build:css` (CSS hasil build tidak disimpan di Git). |
+| Grafik tidak muncul | Jalankan `npm install` agar `public/assets/vendor/chart.umd.js` terbentuk. |
+| `check_database.php` melapor header tidak sesuai | Samakan baris 1 sheet dengan `app/Config/schema.php`. |
+| Error 403 dari Google API | Spreadsheet belum dibagikan ke email service account sebagai Editor, atau Google Sheets API belum diaktifkan. |
+| `Folder storage/locks tidak dapat dibuat` | Beri izin tulis pada folder `storage/` untuk user web server. |
+| Login tertahan | 5 kegagalan dalam 15 menit. Tunggu, atau hapus berkas di `storage/ratelimit/`. |
 
 ---
 
-## 💾 Backup
+## 🧭 Rencana ke depan
 
-Salin spreadsheet secara berkala: **File → Make a copy** (beri tanggal pada namanya), atau gunakan **File → Version history** untuk memulihkan perubahan yang tidak disengaja. Prosedur backup terjadwal akan dilengkapi di Tahap 9.
+- [ ] Pembatalan transaksi dan pembelian dengan jejak audit
+- [ ] Utang ke pemasok (pembayaran dan jatuh tempo)
+- [ ] Notifikasi stok menipis
+- [ ] Mode offline untuk kasir
 
 ---
 
 <div align="center">
 
-Dibuat untuk toko keluarga 🏠 · Fokus pada **akurasi data**, bukan sekadar tampilan.
+Dibuat untuk Toko Sembako Fanfin 🏠 · Fokus pada **akurasi data**, bukan sekadar tampilan.
 
 </div>
