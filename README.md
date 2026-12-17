@@ -99,3 +99,4 @@ Hasil sukses: judul spreadsheet tampil, dan sheet `_KoneksiTest` otomatis dibuat
 - Endpoint uji hanya aktif jika `APP_ENV=local`.
 - Kredensial dan `.env` ada di `.gitignore`.
 - Saat deploy, arahkan document root ke folder `public`.
+# Sistem-Management-Toko-Kelontong
