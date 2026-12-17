@@ -1,0 +1,13 @@
+/vendor/
+/node_modules/
+.env
+/storage/credentials/*
+!/storage/credentials/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+*.json.key
+service-account*.json
+/public/assets/css/app.css
+.DS_Store
+/storage/backups/*
+!/storage/backups/.gitkeep
