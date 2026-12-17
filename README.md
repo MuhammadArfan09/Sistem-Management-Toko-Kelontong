@@ -1,299 +1,261 @@
 <div align="center">
 
-# 🛒 Toko Sembako Fanfin
+# 🛒 Sistem Manajemen Toko Sembako
 
-**Sistem manajemen toko sembako untuk stok yang akurat, kasir yang cepat, dan kasbon yang rapi.**
+**Kasir, stok, bon pelanggan, dan laporan laba untuk toko kelontong,**
+**dibangun di atas Google Sheets + Google Apps Script. Tanpa server, tanpa biaya hosting.**
 
-Dibuat untuk Toko Fanfin, Karangploso, Kabupaten Malang, Jawa Timur.
-
-![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?logo=php&logoColor=white)
-![Laravel](https://img.shields.io/badge/Laravel-11-FF2D20?logo=laravel&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?logo=tailwindcss&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-green)
-
-[Fitur](#-fitur) · [Business Understanding](#-business-understanding) · [Instalasi](#-instalasi) · [Cara Pakai](#-cara-pakai-singkat) · [Kontribusi](#-berkontribusi)
+![Status](https://img.shields.io/badge/status-Tahap%201%20selesai-brightgreen)
+![Backend](https://img.shields.io/badge/backend-Google%20Apps%20Script-4285F4)
+![Database](https://img.shields.io/badge/database-Google%20Sheets-0F9D58)
+![Bahasa](https://img.shields.io/badge/bahasa-Indonesia-red)
+![Zona waktu](https://img.shields.io/badge/zona%20waktu-Asia%2FJakarta-orange)
 
 </div>
 
 ---
 
-## 👀 Sekilas
+## ✨ Tentang proyek
 
-Bayangkan jam ramai di toko: pembeli antre, harga beras baru naik minggu lalu, ada pelanggan minta dicatat kasbon, dan Anda tidak yakin stok minyak goreng masih ada atau tidak.
+Aplikasi web untuk membantu operasional toko sembako keluarga yang selama ini masih mencatat secara manual.
 
-Sistem ini dibuat untuk situasi seperti itu. Semua hal yang biasanya tercecer di buku tulis dikumpulkan di satu tempat, mulai dari stok, penjualan, pembelian, utang pelanggan, sampai laporan untung rugi.
+| Pengguna | Perangkat | Peran |
+|---|---|---|
+| 👩 Pemilik toko | Smartphone | **Owner**: akses penuh, termasuk laporan laba |
+| 🧑‍💻 Kasir | Laptop | **Cashier**: transaksi, stok, bon (sesuai izin) |
 
-> **Tujuannya sederhana:** pemilik tahu kondisi tokonya kapan saja, kasir bekerja lebih cepat, dan tidak ada lagi stok atau uang yang hilang tanpa jejak.
+Keduanya memakai aplikasi yang sama dan database yang sama. Pemilik toko **tidak perlu membuka Google Sheets** sama sekali.
 
----
-
-## ✨ Fitur
-
-| | Fitur | Yang bisa dilakukan |
-|---|-------|---------------------|
-| 📦 | **Barang dan stok** | Catat barang dengan kategori, satuan (kg, liter, pcs, karung), serta harga eceran dan grosir. Dapat peringatan saat stok menipis atau barang hampir kedaluwarsa. |
-| 💰 | **Kasir** | Transaksi cepat lewat pencarian nama atau scan barcode. Bayar tunai, transfer, QRIS, atau kasbon, lalu cetak struk. |
-| 🚚 | **Pembelian dan supplier** | Catat barang masuk, stok bertambah otomatis, dan utang ke supplier lengkap dengan jatuh temponya. |
-| 👥 | **Pelanggan dan kasbon** | Simpan data pelanggan langganan, pantau utang mereka, dan catat saat mereka melunasi. |
-| 📊 | **Laporan** | Penjualan harian dan bulanan, laba rugi, nilai persediaan, dan barang paling laris. Bisa diekspor ke PDF dan Excel. |
-| 🔐 | **Hak akses** | Tiga peran (pemilik, admin gudang, kasir) dengan akses yang berbeda. |
+> 🎯 **Prinsip utama:** angka harus akurat. Stok, pembayaran, piutang, dan laba dihitung di backend dan dicatat dengan jejak yang bisa diaudit. Tampilan bagus tidak berarti apa-apa kalau hitungannya salah.
 
 ---
 
-## 🎯 Business Understanding
+## 🧩 Fitur yang direncanakan
 
-### Latar Belakang
+| | Modul | Isi |
+|---|---|---|
+| 🧾 | **Kasir** | Keranjang, pencarian produk/barcode, diskon, tunai/transfer/QRIS, kembalian, nota cetak |
+| 📦 | **Produk & Kategori** | Satuan (pcs, kg, liter, dus), kuantitas desimal, stok minimum, nonaktifkan tanpa menghapus riwayat |
+| 🏬 | **Inventaris** | Stok rendah/habis, penyesuaian stok dengan alasan, riwayat pergerakan stok |
+| 🚚 | **Pembelian** | Catat belanja dari pemasok, stok bertambah, modal rata-rata tertimbang otomatis |
+| 📒 | **Bon / Piutang** | Cicilan berkali-kali, sisa tagihan, status unpaid / partial / paid |
+| 💸 | **Pengeluaran** | Biaya operasional, terpisah dari pembelian stok |
+| 📊 | **Laporan** | Omzet, HPP, laba kotor, laba bersih, produk terlaris, grafik |
 
-Toko sembako punya ciri khas yang membuat pengelolaannya cukup merepotkan. Jumlah jenis barangnya banyak, margin per barang tipis, harga beli sering berubah mengikuti pasar, dan transaksinya terjadi berulang kali sepanjang hari. Barang yang sama bisa dijual eceran maupun grosir, dengan satuan yang berbeda-beda (misalnya beras dibeli per karung 25 kg tapi dijual per kilo). Selain itu, banyak pelanggan langganan yang membeli secara kasbon.
+---
 
-Kalau semua itu dicatat manual di buku tulis atau Excel, cara ini jalan selama toko masih kecil, tapi makin lama makin sulit dipercaya datanya.
-
-Toko Fanfin berlokasi di Karangploso, Kabupaten Malang, dan melayani kebutuhan pokok warga sekitar. Seiring bertambahnya jumlah barang dan pelanggan, pemilik membutuhkan sistem yang bisa menjaga stok tetap akurat, mencatat kasbon dengan rapi, dan menunjukkan keuntungan toko yang sebenarnya.
-
-### Masalah yang Ingin Diselesaikan
-
-| Masalah | Dampaknya |
-|---------|-----------|
-| 📉 **Stok tidak akurat** | Barang laris kehabisan tanpa disadari, sementara barang lain menumpuk sampai kedaluwarsa |
-| 🏷️ **Harga jual tidak konsisten** | Harga beli naik tapi harga jual lupa disesuaikan, untung tipis atau malah rugi |
-| 📒 **Kasbon sulit dilacak** | Utang pelanggan tercecer, jatuh tempo terlewat, penagihan tidak teratur |
-| 🧾 **Utang ke supplier tidak terpantau** | Tagihan terlewat dan merusak hubungan dengan supplier |
-| 🤷 **Laba bersih tidak jelas** | Omzet terlihat ramai, tapi untung sebenarnya baru ketahuan setelah hitung manual yang lama |
-| 🐢 **Kasir lambat** | Menghitung belanjaan manual memakan waktu dan rawan salah hitung |
-| 🕵️ **Rawan selisih** | Tanpa jejak catatan, sulit tahu di mana barang atau uang hilang |
-
-### Tujuan Bisnis
-
-1. Membuat data stok selalu sesuai dengan kondisi sebenarnya di toko.
-2. Mempercepat dan merapikan proses transaksi di kasir.
-3. Mengendalikan kasbon pelanggan dan utang ke supplier.
-4. Memberi pemilik gambaran laba rugi yang jelas dan bisa dilihat kapan saja.
-5. Mengurangi kerugian akibat barang kehabisan, menumpuk, atau kedaluwarsa.
-
-### Pihak yang Terlibat
-
-| Pihak | Kepentingan |
-|-------|-------------|
-| 👤 Pemilik toko | Memantau penjualan, laba, stok, dan kasbon, serta mengambil keputusan belanja |
-| 🏭 Admin gudang | Mencatat barang masuk, mengecek stok, dan melakukan stok opname |
-| 🧑‍💼 Kasir | Melayani pembeli dengan cepat dan tanpa salah hitung |
-| 🛍️ Pelanggan | Mendapat pelayanan cepat, struk yang jelas, dan catatan kasbon yang transparan |
-| 🚚 Supplier | Pembayaran dan pemesanan yang tertib |
-
-### Ruang Lingkup
-
-| ✅ Termasuk | ❌ Belum termasuk |
-|------------|------------------|
-| Manajemen barang dan stok | Akuntansi lengkap (jurnal dan neraca) |
-| Penjualan di kasir | Penjualan online atau marketplace |
-| Pembelian dari supplier | Program loyalitas pelanggan |
-| Kasbon dan utang | Manajemen karyawan (absensi, penggajian) |
-| Laporan penjualan dan keuangan sederhana | |
-| Pengaturan hak akses pengguna | |
-
-### Alur Proses Bisnis
+## 🏗️ Arsitektur
 
 ```mermaid
-flowchart LR
-    A[Pembelian dari supplier] --> B[Barang diterima]
-    B --> C[Stok bertambah]
-    D[Pembeli datang] --> E[Kasir input transaksi]
-    E --> F[Stok berkurang]
-    E --> G[Struk dicetak]
-    E -->|Kasbon| H[Utang pelanggan tercatat]
-    H --> I[Pelunasan]
-    C --> J[(Laporan penjualan, stok, dan laba rugi)]
-    F --> J
-    I --> J
+flowchart TD
+    A["👩 Owner<br/>Smartphone"] --> F
+    B["🧑‍💻 Kasir<br/>Laptop"] --> F
+    F["Frontend<br/>HTML · CSS · JavaScript"] -->|google.script.run| G
+    G["Google Apps Script<br/>validasi · role · lock · logika bisnis"] --> S
+    S[("Google Sheets<br/>14 sheet · privat")]
 ```
 
-### Indikator Keberhasilan
+**Aturan arsitektur**
 
-Angka di bawah ini adalah target awal yang bisa disesuaikan dengan kondisi toko.
-
-| Indikator | Target |
-|-----------|--------|
-| Selisih stok sistem dengan stok fisik saat stok opname | Di bawah 2% |
-| Waktu melayani satu transaksi di kasir | Lebih singkat dibanding pencatatan manual |
-| Kasbon yang lewat jatuh tempo | Berkurang dan selalu terpantau |
-| Waktu menyusun laporan penjualan bulanan | Dari hitungan hari menjadi beberapa menit |
-| Barang kedaluwarsa atau rusak karena menumpuk | Berkurang dibanding sebelumnya |
-
-<details>
-<summary><b>Asumsi, batasan, dan risiko</b> (klik untuk membuka)</summary>
-
-#### Asumsi dan Batasan
-
-- Toko memiliki minimal satu komputer atau laptop untuk kasir, dan sebaiknya printer struk serta pemindai barcode.
-- Operasional toko tetap bisa berjalan dengan koneksi internet terbatas, jadi aplikasi sebaiknya dipasang di jaringan lokal toko.
-- Pemilik dan karyawan bersedia berpindah dari pencatatan manual ke sistem, termasuk disiplin mencatat setiap barang masuk dan keluar.
-- Data barang awal (nama, harga, stok) harus diinput di awal pemakaian, dan ini butuh waktu.
-
-#### Risiko
-
-| Risiko | Cara Mengatasi |
-|--------|----------------|
-| Karyawan sulit beradaptasi | Antarmuka dibuat sederhana, disertai pelatihan singkat |
-| Data awal tidak lengkap atau salah | Lakukan stok opname sebelum mulai memakai sistem |
-| Listrik atau internet mati saat jam ramai | Jalankan di jaringan lokal, siapkan mode offline untuk kasir |
-| Data hilang karena kerusakan perangkat | Backup database terjadwal ke tempat terpisah |
-| Pencatatan tidak disiplin sehingga stok kembali tidak akurat | Wajibkan semua barang masuk dan keluar lewat sistem, lakukan stok opname berkala |
-
-</details>
+- Frontend **tidak pernah** menyentuh spreadsheet. Semua baca/tulis lewat backend.
+- Backend memvalidasi semua input dan memeriksa role di setiap fungsi. Tombol yang disembunyikan di frontend tidak dianggap pengamanan.
+- Harga dan total selalu dihitung ulang di backend, tidak dipercaya dari browser.
+- Aplikasi **online-first**. Transaksi dianggap berhasil hanya setelah server mengonfirmasi.
+- Aplikasi bisa dibuka dan ditambahkan ke layar utama lewat browser, tetapi **bukan PWA penuh** (tanpa service worker/offline).
 
 ---
 
-## 🧰 Teknologi
+## 🗄️ Database: 14 sheet
 
-| Bagian | Yang dipakai |
-|--------|--------------|
-| Backend | PHP 8.2 dan Laravel 11 |
-| Database | MySQL 8 (atau MariaDB 10.6+) |
-| Tampilan | Blade, Tailwind CSS, Alpine.js |
-| Laporan | DomPDF dan Laravel Excel |
+```mermaid
+erDiagram
+    USERS ||--o{ SALES : "kasir"
+    USERS ||--o{ PURCHASES : "mencatat"
+    USERS ||--o{ EXPENSES : "mencatat"
+    USERS ||--o{ STOCK_MOVEMENTS : "mengubah"
+    CUSTOMERS |o--o{ SALES : "bon"
+    SUPPLIERS |o--o{ PURCHASES : "memasok"
+    CATEGORIES ||--o{ PRODUCTS : "mengelompokkan"
+    SALES ||--|{ SALE_ITEMS : "berisi"
+    SALES ||--o{ SALE_PAYMENTS : "dibayar"
+    SALES ||--o| RECEIVABLES : "piutang"
+    PRODUCTS ||--o{ SALE_ITEMS : "terjual"
+    PRODUCTS ||--o{ PURCHASE_ITEMS : "dibeli"
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : "bergerak"
+    PURCHASES ||--|{ PURCHASE_ITEMS : "berisi"
+```
 
-## 📋 Yang Perlu Disiapkan
+| Kelompok | Sheet |
+|---|---|
+| Master | `Users` · `Categories` · `Products` · `Customers` · `Suppliers` |
+| Penjualan | `Sales` · `Sale_Items` · `Sale_Payments` · `Receivables` |
+| Pembelian | `Purchases` · `Purchase_Items` |
+| Lain-lain | `Expenses` · `Stock_Movements` · `Settings` |
 
-- PHP 8.2 atau lebih baru
-- Composer
-- Node.js 18 atau lebih baru
-- MySQL atau MariaDB
-- Git
+### Aturan data
+
+- **ID unik:** `PRD-3F9A1C07B2` (awalan jenis + 10 karakter acak).
+- **Nomor nota:** `INV-20261128-0001`. **Nomor pembelian:** `PB-20261128-0001`.
+- **Uang** disimpan sebagai Rupiah bulat. **Kuantitas** maksimal 3 desimal. **Modal/harga beli** maksimal 2 desimal.
+- **Snapshot:** nama, satuan, harga jual, dan harga modal disalin ke detail transaksi, sehingga mengubah harga produk tidak merusak laporan lama.
+- **Soft delete:** data bertransaksi tidak dihapus, hanya dinonaktifkan atau dibatalkan dengan alasan.
+- **Stok** hanya berubah lewat `Stock_Movements`. `quantity` bertanda (masuk positif, keluar negatif), dengan rumus `stock_after = stock_before + quantity`.
+- Kolom ID, barcode, dan nomor HP diformat **teks** agar angka `0` di depan tidak hilang.
 
 ---
 
-## 🚀 Instalasi
+## 🧮 Rumus bisnis
 
-**1. Clone dan pasang dependensi**
+```text
+subtotal        = quantity × selling_price
+total_amount    = Σ subtotal − discount_amount
+sisa tagihan    = total_amount − (pembayaran − refund)
 
-```bash
-git clone https://github.com/username/sistem-toko-fanfin.git
-cd sistem-toko-fanfin
+modal rata-rata baru =
+   (stok_lama × modal_lama + qty_beli × harga_beli) / (stok_lama + qty_beli)
 
-composer install
-npm install
-
-cp .env.example .env
-php artisan key:generate
+OMZET        = total penjualan selesai (setelah diskon)
+HPP          = Σ quantity × cost_price (snapshot saat transaksi)
+LABA KOTOR   = Omzet − HPP
+LABA BERSIH  = Laba kotor − pengeluaran operasional
 ```
 
-**2. Siapkan database**
-
-Buat database kosong, misalnya `toko_fanfin`, lalu isi koneksinya di file `.env`:
-
-```env
-DB_DATABASE=toko_fanfin
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Di file yang sama, isi identitas toko yang akan muncul di struk:
-
-```env
-STORE_NAME="Toko Sembako Fanfin"
-STORE_ADDRESS="Karangploso, Kabupaten Malang, Jawa Timur"
-STORE_PHONE="08123456789"
-```
-
-**3. Buat tabel dan akun awal**
-
-```bash
-php artisan migrate --seed
-```
-
-**4. Jalankan aplikasi**
-
-Buka dua terminal. Di terminal pertama:
-
-```bash
-php artisan serve
-```
-
-Di terminal kedua:
-
-```bash
-npm run dev
-```
-
-Lalu buka **http://localhost:8000** di browser. 🎉
+Transaksi yang dibatalkan tidak masuk laporan penjualan dan laba.
 
 ---
 
-## 🔑 Akun Awal
+## 🗺️ Roadmap
 
-| Peran | Email | Password |
-|-------|-------|----------|
-| Pemilik | pemilik@tokofanfin.test | `password` |
-| Admin gudang | gudang@tokofanfin.test | `password` |
-| Kasir | kasir@tokofanfin.test | `password` |
-
-> ⚠️ Segera ganti password ketiga akun ini setelah login pertama, terutama kalau aplikasi dipakai di server sungguhan.
-
----
-
-## 📖 Cara Pakai Singkat
-
-1. **Login** sesuai peran Anda.
-2. **Isi data dasar**: kategori dan barang di menu Master Data.
-3. **Catat pembelian** dari supplier di menu Pembelian supaya stok terisi.
-4. **Layani pembeli** lewat menu Kasir: cari barang, atur jumlah, pilih cara bayar, cetak struk.
-5. **Kasbon**: pilih metode kasbon dan nama pelanggannya. Pelunasan dicatat di menu Pelanggan.
-6. **Cek laporan** di menu Laporan untuk melihat penjualan dan keuntungan.
+- [x] **Tahap 1**: Perancangan database (skema, setup otomatis, data contoh, pemeriksaan konsistensi)
+- [ ] **Tahap 2**: Backend dasar (login, hash password, role, penanganan error)
+- [ ] **Tahap 3**: Manajemen produk & kategori
+- [ ] **Tahap 4**: Inventaris & penyesuaian stok
+- [ ] **Tahap 5**: Modul kasir (lock, anti transaksi ganda, nota)
+- [ ] **Tahap 6**: Pembelian & modal rata-rata
+- [ ] **Tahap 7**: Piutang / bon
+- [ ] **Tahap 8**: Pengeluaran & laporan
+- [ ] **Tahap 9**: Deployment, uji multi-user, backup
 
 ---
 
-## 🗂️ Struktur Folder
+## 📁 Struktur proyek (Tahap 1)
 
-```
-app/Http/Controllers/   controller untuk tiap menu
-app/Models/             model database
-app/Services/           logika bisnis (stok, kasir, laporan)
-database/migrations/    skema tabel
-database/seeders/       data awal
-resources/views/        tampilan
-routes/web.php          daftar rute
-tests/                  pengujian otomatis
+```text
+toko/
+├── .clasp.json          ← penghubung ke proyek Apps Script (dibuat clasp)
+├── appsscript.json      ← manifest: zona waktu Asia/Jakarta, runtime V8
+├── Config.gs            ← skema 14 sheet, enum, relasi, pengaturan awal
+├── Database.gs          ← akses Sheets: readAllObjects_, appendObjects_ (batch)
+├── Helpers.gs           ← ID, nomor nota, pembulatan, modal rata-rata tertimbang
+├── Setup.gs             ← setupDatabase, checkDatabaseStructure, testIdGenerators
+├── Integrity.gs         ← checkDataConsistency (stok, piutang, relasi, duplikat)
+└── SampleData.gs        ← seedSampleData / clearSampleData (data uji)
 ```
 
-## 🧪 Pengujian
+---
+
+## 🚀 Memulai
+
+### Prasyarat
+
+- Akun Google pribadi
+- [Node.js](https://nodejs.org) (LTS) dan [clasp](https://github.com/google/clasp)
+- VS Code (opsional, untuk menulis kode)
+
+### 1. Siapkan spreadsheet
+
+1. Unggah `DB_Toko_Sembako.xlsx` ke Google Drive.
+2. Buka file itu, lalu **File → Save as Google Sheets**. Langkah ini wajib, supaya Apps Script bisa dipasang.
+3. Buka **Extensions → Apps Script**, lalu salin **Script ID** dari *Project Settings → IDs*.
+
+### 2. Pasang clasp
 
 ```bash
-php artisan test
+npm install -g @google/clasp
+clasp login
 ```
 
-## 🌐 Deploy ke Server
+Di layar izin Google, **centang semua izin** (*Select all*). Lalu aktifkan **Google Apps Script API** di <https://script.google.com/home/usersettings>.
+
+### 3. Kirim kode
 
 ```bash
-npm run build
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+cd toko
+echo '{"scriptId":"ISI_SCRIPT_ID","rootDir":"."}' > .clasp.json
+clasp push
+clasp open-script
 ```
 
-Pastikan `APP_ENV=production` dan `APP_DEBUG=false` di `.env`. Atur juga backup database secara rutin, karena data stok dan keuangan toko ada di sana.
+### 4. Jalankan dan uji (di editor Apps Script di browser)
+
+Pilih fungsi di dropdown atas lalu klik **Run**. Baca hasilnya di *Execution log*.
+
+| # | Fungsi | Hasil yang benar |
+|---|---|---|
+| 1 | `setupDatabase` | 14 sheet siap, `✔ setupDatabase selesai.` |
+| 2 | `checkDatabaseStructure` | `✔ Struktur database sesuai skema (14 sheet).` |
+| 3 | `testIdGenerators` | ID `PRD-XXXXXXXXXX` dan nomor `INV-…-0001` |
+| 4 | `seedSampleData` | Data contoh masuk ke 12 sheet |
+| 5 | `checkDataConsistency` | `✔ Tidak ada masalah konsistensi data.` |
+| 6 | `clearSampleData` | Hanya baris `…-DEMOnnn` yang terhapus |
+
+`setupDatabase()` **aman dijalankan berulang kali**: tidak pernah menghapus atau menimpa data.
 
 ---
 
-## 🗺️ Rencana ke Depan
+## 🧪 Data uji dengan jawaban yang sudah diketahui
 
-- [ ] Notifikasi stok menipis lewat WhatsApp
-- [ ] Dukungan beberapa cabang
-- [ ] Mode offline untuk kasir
-- [ ] Aplikasi mobile untuk memantau stok
+Data contoh dirancang agar hasil laporan nanti bisa dicek dengan tangan:
 
-## 🤝 Berkontribusi
+| Besaran | Nilai |
+|---|---|
+| Omzet | Rp250.000 |
+| HPP | Rp217.750 |
+| Laba kotor | Rp32.250 |
+| Pengeluaran | Rp30.000 |
+| **Laba bersih** | **Rp2.250** |
+| Total piutang | Rp100.000 |
+| Modal rata-rata beras setelah pembelian ke-2 | Rp12.690,48 |
+| Produk stok rendah | 1 (Sabun Mandi) |
 
-Saran dan perbaikan sangat diterima. Silakan fork repositori ini, buat branch baru untuk perubahan Anda, lalu kirim pull request. Kalau menemukan bug, buka issue dan jelaskan langkah untuk mengulanginya.
+Cakupan data uji: diskon, bon yang dicicil dua kali (tunai lalu transfer), kuantitas desimal (2,5 kg), dan modal rata-rata tertimbang. Akun contoh **nonaktif** dan tanpa password, jadi tidak bisa dipakai login.
 
-## 📄 Lisensi
+---
 
-Dirilis dengan lisensi MIT. Lihat file `LICENSE` untuk detailnya.
+## 🔒 Keamanan
+
+- Spreadsheet bersifat **privat**. Jangan dibagikan ke kasir.
+- Password disimpan sebagai **hash + salt**, tidak pernah plaintext (Tahap 2).
+- Role diperiksa di backend pada setiap fungsi.
+- `LockService` dipakai agar dua transaksi bersamaan tidak membuat stok minus.
+- `idempotency_key` mencegah transaksi atau pembayaran tersimpan dua kali.
+
+> ⚠️ Google Sheets **bukan** database ACID. `LockService` mencegah tabrakan, tetapi tidak membuat penulisan ke banyak sheet menjadi atomik. Karena itu ada `checkDataConsistency()` dan strategi pemulihan di tahap kasir. Jika transaksi harian sudah ribuan baris per bulan, pertimbangkan pindah ke PostgreSQL/MySQL.
+
+---
+
+## 🛠️ Pemecahan masalah
+
+| Gejala | Penyebab & solusi |
+|---|---|
+| `npm: command not found` | Node.js belum terpasang. Pasang lewat [nvm](https://github.com/nvm-sh/nvm) atau paket distro. |
+| Terminal VS Code tanpa `sudo`/`dnf`/`apt` | VS Code versi Flatpak berjalan di kotak terisolasi. Pakai terminal sistem. |
+| `Request had insufficient authentication scopes` | Login clasp kurang izin. `clasp logout`, hapus akses clasp di `myaccount.google.com/permissions`, `clasp login` ulang dan **centang semua izin**. |
+| `User has not enabled the Apps Script API` | Aktifkan di <https://script.google.com/home/usersettings> dengan akun yang sama dengan clasp, tunggu beberapa menit. |
+| `Sheet "X" tidak ditemukan` | Jalankan `setupDatabase()` lebih dulu. |
+| `HEADER TIDAK COCOK` | Baris 1 sheet diubah manual. Kembalikan nama kolom sesuai `Config.gs`. |
+| `Spreadsheet database tidak ditemukan` | Script dibuat dari script.google.com, bukan dari Extensions → Apps Script di dalam Sheets. |
+
+---
+
+## 💾 Backup
+
+Salin spreadsheet secara berkala: **File → Make a copy** (beri tanggal pada namanya), atau gunakan **File → Version history** untuk memulihkan perubahan yang tidak disengaja. Prosedur backup terjadwal akan dilengkapi di Tahap 9.
 
 ---
 
 <div align="center">
 
-Dibuat dengan ☕ untuk **Toko Sembako Fanfin**, Karangploso, Malang.
+Dibuat untuk toko keluarga 🏠 · Fokus pada **akurasi data**, bukan sekadar tampilan.
 
 </div>
