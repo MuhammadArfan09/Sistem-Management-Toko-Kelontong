@@ -317,9 +317,3 @@ Cek `storage/logs/backup.log`: tiap malam harus ada `[OK]`. Salin cadangan ke te
 - [ ] Mode offline untuk kasir
 
 ---
-
-<div align="center">
-
-Dibuat untuk Toko Sembako Fanfin 🏠 · Fokus pada **akurasi data**, bukan sekadar tampilan.
-
-</div>
