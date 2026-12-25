@@ -32,16 +32,33 @@ class SheetsRepository
         if ($config['spreadsheet_id'] === '') {
             throw new RuntimeException('GOOGLE_SPREADSHEET_ID belum diisi di file .env');
         }
-        if ($config['credentials_path'] === '' || !is_file($config['credentials_path'])) {
-            throw new RuntimeException(
-                'File kredensial tidak ditemukan. Periksa GOOGLE_CREDENTIALS_PATH di file .env'
-            );
+        $credentialsBase64 = $config['credentials_base64'] ?? '';
+
+        if ($credentialsBase64 !== '') {
+            $credentialsJson = base64_decode($credentialsBase64, true);
+            $credentials = $credentialsJson !== false
+                ? json_decode($credentialsJson, true)
+                : null;
+
+            if (!is_array($credentials)) {
+                throw new RuntimeException('Kredensial Google Sheets tidak valid.');
+            }
+        } else {
+            $credentialsPath = $config['credentials_path'] ?? '';
+
+            if ($credentialsPath === '' || !is_file($credentialsPath)) {
+                throw new RuntimeException(
+                    'File kredensial tidak ditemukan. Periksa konfigurasi Google Sheets.'
+                );
+            }
+
+            $credentials = $credentialsPath;
         }
 
         $client = new Client();
         $client->setApplicationName($config['application_name']);
         $client->setScopes($config['scopes']);
-        $client->setAuthConfig($config['credentials_path']);
+        $client->setAuthConfig($credentials);
 
         $this->service = new Sheets($client);
         $this->spreadsheetId = $config['spreadsheet_id'];
