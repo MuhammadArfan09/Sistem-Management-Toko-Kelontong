@@ -18,7 +18,12 @@ final class Session
             return;
         }
 
-        $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        $appEnv = strtolower((string) Env::get('APP_ENV', 'local'));
+
+        $isHttps = !empty($_SERVER['HTTPS'])
+            && strtolower((string) $_SERVER['HTTPS']) !== 'off';
+
+        $https = $isHttps || $appEnv === 'production';
 
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
