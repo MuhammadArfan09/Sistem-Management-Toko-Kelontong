@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🛒 Toko Sembako Fanfin
+<img src="public/icons/icon.svg" alt="Ikon Toko Sembako Fanfin" width="160" height="160">
+
+# Toko Sembako Fanfin
 
 **Kasir, stok, pembelian, bon pelanggan, dan laporan laba untuk toko sembako.**
 **PHP native + Google Sheets sebagai database. Tanpa MySQL, tanpa framework berat.**
@@ -70,7 +72,7 @@ Aliran satu permintaan: **Router → Middleware → Controller → Service → R
 tokofanfin/
 ├── public/                 ← document root web (hanya folder ini yang boleh terbuka)
 │   ├── index.php           ← pintu masuk + daftar rute
-│   └── assets/             ← css (hasil build), js (app, cashier, purchases, charts), vendor/chart.umd.js
+│   └── assets/             ← icon.svg, css (hasil build), js (app, cashier, purchases, charts), vendor/chart.umd.js
 ├── app/
 │   ├── Config/             ← config.php, sheets.php, schema.php (14 sheet)
 │   ├── Core/               ← Router, Session, Lock, Env, Permissions, View, Services
@@ -315,5 +317,3 @@ Cek `storage/logs/backup.log`: tiap malam harus ada `[OK]`. Salin cadangan ke te
 - [ ] Utang ke pemasok (pembayaran dan jatuh tempo)
 - [ ] Notifikasi stok menipis
 - [ ] Mode offline untuk kasir
-
----
