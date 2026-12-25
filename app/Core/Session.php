@@ -30,6 +30,15 @@ final class Session
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
+        if (RedisConnection::isConfigured()) {
+            $handler = new RedisSessionHandler(
+                RedisConnection::client(),
+                RedisConnection::prefix() . 'session:',
+                self::ABSOLUTE_TIMEOUT
+            );
+
+            session_set_save_handler($handler, true);
+        }
         session_start();
 
         if (isset($_SESSION['user'])) {

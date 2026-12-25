@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\RedisConnection;
+
 /**
  * Pembatas percobaan login (anti tebak password).
  * Maks 5 kegagalan per 15 menit untuk kombinasi username + alamat IP.
@@ -24,6 +26,9 @@ class LoginThrottle
     /** Sisa detik terkunci, 0 jika boleh mencoba. */
     public function lockedFor(string $key): int
     {
+        if (RedisConnection::isConfigured()) {
+            return $this->redisLockedFor($key);
+        }
         $attempts = $this->read($key);
         if (count($attempts) < self::MAX_ATTEMPTS) {
             return 0;
@@ -34,6 +39,11 @@ class LoginThrottle
 
     public function hit(string $key): void
     {
+
+        if (RedisConnection::isConfigured()) {
+                $this->redisHit($key);
+                return;
+            }
         $this->ensureDir();
         $fh = fopen($this->path($key), 'c+');
         if ($fh === false) {
@@ -53,6 +63,10 @@ class LoginThrottle
 
     public function clear(string $key): void
     {
+        if (RedisConnection::isConfigured()) {
+            RedisConnection::client()->del($this->redisKey($key));
+            return;
+        }
         $file = $this->path($key);
         if (is_file($file)) {
             @unlink($file);
@@ -89,4 +103,94 @@ class LoginThrottle
             @mkdir($this->dir, 0775, true);
         }
     }
+
+    private function redisKey(string $key): string
+    {
+        return RedisConnection::prefix()
+            . 'login-throttle:'
+            . hash('sha256', $key);
+    }
+
+    private function redisHit(string $key): void
+    {
+        $script = "
+            local now = tonumber(ARGV[1])
+            local window = tonumber(ARGV[2])
+            local member = ARGV[3]
+
+            redis.call(
+                'ZREMRANGEBYSCORE',
+                KEYS[1],
+                '-inf',
+                now - window
+            )
+
+            redis.call('ZADD', KEYS[1], now, member)
+            redis.call('EXPIRE', KEYS[1], window + 1)
+
+            return redis.call('ZCARD', KEYS[1])
+        ";
+
+        $now = time();
+        $member = $now . ':' . bin2hex(random_bytes(8));
+
+        RedisConnection::client()->eval(
+            $script,
+            1,
+            $this->redisKey($key),
+            $now,
+            self::WINDOW,
+            $member
+        );
+    }
+
+    private function redisLockedFor(string $key): int
+    {
+        $script = "
+            local now = tonumber(ARGV[1])
+            local window = tonumber(ARGV[2])
+            local maxAttempts = tonumber(ARGV[3])
+
+            redis.call(
+                'ZREMRANGEBYSCORE',
+                KEYS[1],
+                '-inf',
+                now - window
+            )
+
+            local count = redis.call('ZCARD', KEYS[1])
+
+            if count < maxAttempts then
+                return 0
+            end
+
+            local recent = redis.call(
+                'ZREVRANGE',
+                KEYS[1],
+                0,
+                maxAttempts - 1,
+                'WITHSCORES'
+            )
+
+            local oldest = tonumber(recent[maxAttempts * 2])
+
+            if not oldest then
+                return 0
+            end
+
+            return math.max(0, oldest + window - now)
+        ";
+
+        $result = RedisConnection::client()->eval(
+            $script,
+            1,
+            $this->redisKey($key),
+            time(),
+            self::WINDOW,
+            self::MAX_ATTEMPTS
+        );
+
+        return max(0, (int) $result);
+    }
+
 }
