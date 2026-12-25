@@ -1,0 +1,14 @@
+
+.git
+.vercel
+node_modules/
+vendor/
+
+.env
+.env.*
+
+storage/credentials/
+storage/backups/
+storage/logs/
+storage/locks/
+storage/ratelimit/
