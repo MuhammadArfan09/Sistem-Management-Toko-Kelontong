@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/icons/banner.svg" alt="Toko Sembako Fanfin: dari belanja stok sampai bon lunas, tercatat rapi" width="900">
+<img src="public/icons/banner.svg" alt="Toko Sembako Fanfin: dari belanja stok sampai bon lunas, tercatat rapi" width="900">
 
 [Lihat alurnya](#satu-karung-dari-belanja-sampai-lunas) · [Instalasi](#instalasi) · [Panduan uji dan cadangan](docs/PANDUAN_UJI_DAN_CADANGAN.md) · [Struktur data](app/Config/schema.php)
 
